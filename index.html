@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Крутний круг</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Круг">
+<meta name="claude:search" content="Круг, що обертається на екрані. Шість рівних коричневих секторів і один половинний, один оберт за 15 годин. Швидкість можна змінити, круг можна зупинити чи почати спочатку.">
+<style>
+:root{--bg:#f3ece4;--ink:#3b2415;--btn:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f150e;--ink:#f3ece4;--btn:#3b2a1d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f150e;--ink:#f3ece4;--btn:#3b2a1d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:16px;padding:16px}
+#disc{will-change:transform;width:100%;height:100%;border-radius:50%;background:conic-gradient(#3b2415 0.000deg 55.385deg,#8b5a2b 55.385deg 110.769deg,#5c3a21 110.769deg 166.154deg,#b07d4f 166.154deg 221.538deg,#4a2c1a 221.538deg 276.923deg,#d2a679 276.923deg 332.308deg,#e3ada8 332.308deg 360deg)}
+.wrap{position:relative;width:min(80vw,50vh,420px);aspect-ratio:1}
+.m{position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none}
+.wrap{margin:44px 0;}
+.k{position:absolute;inset:-32px;transform:rotate(var(--a));pointer-events:none}
+.k b{position:absolute;top:0;left:calc(50% - 14px);width:28px;height:28px;border-radius:50%;border:2px solid #b07d4f;background:var(--btn);color:var(--ink);font:700 13px/24px Georgia,serif;text-align:center;transform:rotate(calc(-1 * var(--a)))}
+.m i{position:absolute;inset:0;transform:rotate(13.846deg)}
+.wrap::before,.m i::before{display:none;filter:drop-shadow(0 0 2px #000);content:"";position:absolute;z-index:1;top:-12px;left:calc(50% - 10px);z-index:2;border:10px solid transparent;border-top:20px solid #fff;border-bottom:0}
+.panel{width:100%;max-width:420px;text-align:center}
+output{display:block;font-size:1.4rem;font-weight:700}
+input{width:100%;height:48px;margin:8px 0 12px;font:inherit;text-align:center;border:2px solid var(--ink);border-radius:14px;background:var(--btn);color:var(--ink)}
+.row{display:flex;gap:12px}
+button{flex:1;min-height:56px;border:2px solid var(--ink);border-radius:14px;background:var(--btn);color:var(--ink);font:inherit}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="k" style="--a:55.385deg"><b>1</b></div><div class="k" style="--a:110.769deg"><b>2</b></div><div class="k" style="--a:166.154deg"><b>3</b></div><div class="k" style="--a:221.538deg"><b>4</b></div><div class="k" style="--a:276.923deg"><b>5</b></div><div class="k" style="--a:332.308deg"><b>6</b></div><div class="k" style="--a:346.154deg"><b>7</b></div><div class="k" style="--a:13.846deg"><b>8</b></div><div class="m" id="m"></div><div id="disc" role="img" aria-label="Круг із шести рівних секторів і одного половинного"></div></div>
+<div class="panel">
+  <label for="hours">Годин на один оберт</label>
+  <input id="hours" type="number" inputmode="decimal" min="0.01" step="any">
+  <output id="out"></output>
+  <div class="row" style="margin-top:12px">
+    <button id="stop"></button>
+    <button id="dir">Змінити напрямок</button>
+    <button id="reset">Спочатку</button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let st={h:15,a:0,t:Date.now(),d:1,p:false};
+try{const v=JSON.parse(localStorage.getItem('kruh'));if(v&&v.h>0)st=v}catch(e){}
+const angle=()=>st.a+(st.p?0:st.d*(Date.now()-st.t)/(st.h*3600000)*360);
+function change(c){
+  st={...st,a:angle()%360,t:Date.now(),...c};
+  try{localStorage.setItem('kruh',JSON.stringify(st))}catch(e){}
+  draw();
+}
+function draw(){
+  const a=((angle()%360)+360)%360;
+  $('disc').style.transform='rotate('+a+'deg)';
+  $('m').style.transform='rotate('+a+'deg)';
+  $('out').textContent='Повернуто на '+a.toFixed(2).replace('.',',')+'°';
+  $('stop').textContent=st.p?'Крутити':'Зупинити';
+}
+$('hours').value=st.h;
+$('hours').onchange=e=>{const h=+e.target.value;if(h>0)change({h});else e.target.value=st.h};
+$('stop').onclick=()=>change({p:!st.p});
+$('dir').onclick=()=>change({d:-st.d});
+$('reset').onclick=()=>change({a:0});
+change({});
+setInterval(()=>{if(!document.hidden&&!st.p)draw()},1000);
+document.addEventListener('visibilitychange',draw);
+</script>
+</body>
+</html>
